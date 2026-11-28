@@ -3,13 +3,15 @@ let view="home";
 const lessons=()=>UNITS.flatMap(u=>u.lessons);
 const uidx=i=>{let c=0;for(let k=0;k<UNITS.length;k++){c+=UNITS[k].lessons.length;if(i<c)return k}};
 const unlocked=i=>i===0||P.done[lessons()[i-1].id]!==undefined||uidx(i)<P.placed;
-$("#mascot").innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-label="Colibri"><ellipse cx="18" cy="24" rx="12" ry="8" fill="#58a700"/><circle cx="28" cy="16" r="7" fill="#1b9aaa"/><path d="M34 15l7-2-7 5z" fill="#2b3a2b"/><path d="M8 26l-7 8 12-4z" fill="#ffb703"/><circle cx="30" cy="14" r="1.5" fill="#fff"/></svg>';
+const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B"};
+applyTheme(document.documentElement.dataset.theme||"light");
+$("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(t);try{localStorage.setItem("kreyol_theme",t)}catch(e){}};
 const hud=()=>$("#hud").textContent="🔥"+P.streak+"  ⭐"+P.xp;
 function go(v){view=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min(100,Math.round((P.day.d===today()?P.day.xp:0)/P.goal*100));
  const next=lessons().findIndex(l=>P.done[l.id]===undefined);
- app.innerHTML=`<div class=card><h1>Bonjou !</h1><p>Niveau ${level()} · ${P.xp} XP · série de ${P.streak} jour(s)</p><div class=bar><i style="width:${n/t*100}%"></i></div><p class=note>${n}/${t} leçons terminées</p>
+ app.innerHTML=`<div class=card style="text-align:center"><img class=hero src="assets/images/logo.png" alt="Mascotte Kréyòl Pa Pa"><h1>Bonjou !</h1><p>Niveau ${level()} · ${P.xp} XP · série de ${P.streak} jour(s)</p><div class=bar><i style="width:${n/t*100}%"></i></div><p class=note>${n}/${t} leçons terminées</p>
  <button class=btn id=go>${n?"Reprendre":"Commencer"}${next>=0?" : "+lessons()[next].title:""}</button></div>
  <div class=card><b>Objectif du jour : ${P.goal} XP</b><div class=bar><i style="width:${g}%"></i></div></div>
  <div class=card><b>Révision</b><p>${dueSet().size} mot(s) à réviser aujourd'hui.</p><button class="btn alt" id=rv>Réviser aujourd'hui</button></div>
