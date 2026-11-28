@@ -1,0 +1,73 @@
+const $=s=>document.querySelector(s),app=$("#app");
+let view="home";
+const lessons=()=>UNITS.flatMap(u=>u.lessons);
+const uidx=i=>{let c=0;for(let k=0;k<UNITS.length;k++){c+=UNITS[k].lessons.length;if(i<c)return k}};
+const unlocked=i=>i===0||P.done[lessons()[i-1].id]!==undefined||uidx(i)<P.placed;
+$("#mascot").innerHTML='<svg width="34" height="34" viewBox="0 0 40 40" aria-label="Colibri"><ellipse cx="18" cy="24" rx="12" ry="8" fill="#58a700"/><circle cx="28" cy="16" r="7" fill="#1b9aaa"/><path d="M34 15l7-2-7 5z" fill="#2b3a2b"/><path d="M8 26l-7 8 12-4z" fill="#ffb703"/><circle cx="30" cy="14" r="1.5" fill="#fff"/></svg>';
+const hud=()=>$("#hud").textContent="🔥"+P.streak+"  ⭐"+P.xp;
+function go(v){view=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min(100,Math.round((P.day.d===today()?P.day.xp:0)/P.goal*100));
+ const next=lessons().findIndex(l=>P.done[l.id]===undefined);
+ app.innerHTML=`<div class=card><h1>Bonjou !</h1><p>Niveau ${level()} · ${P.xp} XP · série de ${P.streak} jour(s)</p><div class=bar><i style="width:${n/t*100}%"></i></div><p class=note>${n}/${t} leçons terminées</p>
+ <button class=btn id=go>${n?"Reprendre":"Commencer"}${next>=0?" : "+lessons()[next].title:""}</button></div>
+ <div class=card><b>Objectif du jour : ${P.goal} XP</b><div class=bar><i style="width:${g}%"></i></div></div>
+ <div class=card><b>Révision</b><p>${dueSet().size} mot(s) à réviser aujourd'hui.</p><button class="btn alt" id=rv>Réviser aujourd'hui</button></div>
+ <div class=card><b>Test de niveau</b><p>10 questions pour te placer dans le parcours.</p><button class="btn alt" id=tl>Passer le test</button></div>
+ <p class=note>⚠ Contenu à faire relire par un locuteur guadeloupéen. Audio : ${AUDIO_FILES.length} enregistrement(s) disponible(s) ; les exercices d'écoute s'activent dès que des enregistrements sont ajoutés.</p>`;
+ $("#go").onclick=()=>next>=0?startLesson(next):go("path");$("#rv").onclick=()=>go("review");$("#tl").onclick=placement}
+function path(){let i=0;app.innerHTML=UNITS.map(u=>"<h2>"+u.title+"</h2>"+u.lessons.map(l=>{const k=i++,ok=unlocked(k),d=P.done[l.id];
+ return `<div class="card lesson ${ok?"":"lock"}"><div><b>${l.title}</b><br><span class=note>${d!==undefined?"Meilleur score : "+d+"%":ok?"Prête":"🔒 Termine la leçon précédente"}</span></div><button class=btn style="width:auto;margin:0;padding:10px 16px" ${ok?"":"disabled"} data-k=${k}>${d!==undefined?"Refaire":"Go"}</button></div>`}).join("")).join("");
+ app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>startLesson(+b.dataset.k))}
+function countUp(el,to){let n=0;const t=setInterval(()=>{n+=Math.ceil(to/20);if(n>=to){n=to;clearInterval(t)}el.textContent=n},30)}
+const dueSet=()=>new Set([...dueIds(),...P.errors]);
+function session(title,exs,onEnd){let i=0,good=0,combo=0;const miss=[];const step=()=>{
+  if(i>=exs.length){[...new Set(exs.map(e=>e.it.id))].forEach(id=>srsUpdate(id,!miss.some(m=>m.id===id)));return onEnd(good,exs.length,miss)}
+  app.innerHTML=`<div class=bar><i style="width:${i/exs.length*100}%"></i></div><h2>${title} <span class=note>${combo>1?"🔥 "+combo+" d'affilée":""}</span></h2><div class=card id=box></div>`;
+  const it=exs[i].it;
+  renderEx(exs[i],$("#box"),ok=>{if(ok){good++;combo++;addXP(10);clearError(it.id)}else{combo=0;addError(it.id);if(!miss.includes(it))miss.push(it)}i++;hud();step()})};step()}
+function resultScreen(title,g,n,miss,gain,note){const sc=Math.round(g/n*100),st=sc>=90?3:sc>=60?2:1;
+ app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">★</span>`).join("")}</div>
+ <p>${g}/${n} bonnes réponses (${sc}%)</p><p><b>+<span id=xpc>0</span> XP</b> · 🔥 série de ${P.streak} jour(s)</p>${note||""}
+ ${miss.length?"<div style='text-align:left'><b>À retravailler</b>"+miss.map(m=>"<p>"+m.cr+" = "+m.fr+"</p>").join("")+"<p class=note>Ces mots reviendront en révision.</p></div>":""}
+ <button class=btn id=c>Continuer</button></div>`;countUp($("#xpc"),gain);return sc}
+const bilan=(l,miss)=>"<div style='text-align:left'><b>Bilan de la leçon</b>"+l.items.map(i=>"<p>"+(miss.some(m=>m.id===i[0])?"✗":"✓")+" "+i[1]+" = "+i[2]+"</p>").join("")+"</div>";
+function startLesson(k){const l=lessons()[k];P.lastLesson=l.id;save();
+ learn(l,()=>session(l.title,build(l.items.map(i=>({id:i[0],cr:i[1],fr:i[2]}))),(g,n,miss)=>{const prev=P.done[l.id];addXP(20);
+  const sc=Math.round(g/n*100);P.done[l.id]=Math.max(prev||0,sc);P.history.unshift({l:l.title,sc,d:today()});P.history=P.history.slice(0,50);save();hud();
+  resultScreen("Leçon terminée !",g,n,miss,g*10+20,(prev===undefined?"<p>✅ Nouvelle leçon validée</p>":sc>prev?"<p>🏆 Nouveau record</p>":"")+bilan(l,miss));$("#c").onclick=()=>go("path")}))}
+function learn(l,after){const it=l.items;let k=0;
+ const dl=l.dialogue?"<div class=dlg>"+l.dialogue.map((d,j)=>`<p><b>${d[0]}</b> ${d[1]} ${hasSound(l.id+"_d"+j)?`<button class=ic aria-label="Écouter" onclick="playAudio('${l.id}_d${j}')">🔊</button>`:""}<br><span class=note>${d[2]}</span></p>`).join("")+"</div>":"";
+ const card=()=>{const w=it[k];app.innerHTML=`<div class=bar><i style="width:${(k+1)/it.length*100}%"></i></div><div class=card style="text-align:center"><p class=note>Nouveau mot ${k+1}/${it.length}</p><h1>${w[1]}</h1>${hasSound(w[0])?'<button class=ic id=sn aria-label="Écouter">🔊</button>':""}<h2>${w[2]}</h2>${w[3]?`<p><b>${w[3]}</b><br><span class=note>${w[4]}</span></p>`:""}<p class=note>⚠ À vérifier par un locuteur guadeloupéen</p></div><button class=btn id=nx>${k<it.length-1?"Mot suivant":(l.dialogue?"Voir le dialogue":"Passer aux exercices")}</button>${k?'<button class="btn alt" id=pv>Précédent</button>':""}`;
+  const sn=$("#sn");if(sn)sn.onclick=()=>playAudio(w[0]);$("#nx").onclick=()=>{if(k<it.length-1){k++;card()}else if(l.dialogue)dial();else after()};if(k)$("#pv").onclick=()=>{k--;card()}};
+ const dial=()=>{app.innerHTML=`<div class=card><h2>Dialogue</h2>${dl}<p class=note>⚠ À vérifier par un locuteur guadeloupéen.</p></div><button class=btn id=g2>Passer aux exercices</button>`;$("#g2").onclick=after};
+ app.innerHTML=`<div class=card><h2>${l.title}</h2><p>${l.intro||"Dans cette leçon : "+it.length+" nouveaux mots ou expressions, puis des exercices."}</p>${l.rule?"<p>💡 "+l.rule+"</p>":""}<p class=note>⚠ Contenu à vérifier par un locuteur guadeloupéen.</p><button class=btn id=s>Découvrir les mots</button></div>`;$("#s").onclick=card}
+function cours(){app.innerHTML="<h2>Cours de grammaire</h2>"+GRAMMAR.map((g,k)=>`<div class="card lesson"><b>${g.title}</b><button class=btn style="width:auto;margin:0;padding:10px 16px" data-g=${k}>Lire</button></div>`).join("")+"<p class=note>⚠ Cours à faire relire par un locuteur guadeloupéen.</p>";
+ app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=GRAMMAR[+b.dataset.g];
+  app.innerHTML=`<div class=card><h2>${g.title}</h2>${g.text.map(t=>"<p>"+t+"</p>").join("")}${g.ex.map(e=>"<p><b>"+e[1]+"</b> = "+e[2]+"</p>").join("")}<p class=note>⚠ À vérifier par un locuteur guadeloupéen.</p><button class=btn id=pr>S'entraîner</button><button class="btn alt" id=bk>Retour aux cours</button></div>`;
+  $("#bk").onclick=()=>go("cours");$("#pr").onclick=()=>session(g.title,build(g.ex.map(e=>({id:e[0],cr:e[1],fr:e[2]}))),(a,n,miss)=>{addXP(10);hud();resultScreen("Bien joué !",a,n,miss,a*10+10);$("#c").onclick=()=>go("cours")})})}
+function placement(){const pool=ALL(),qs=[];UNITS.forEach((u,k)=>{sh(u.lessons.flatMap(l=>l.items).map(i=>({id:i[0],cr:i[1],fr:i[2]}))).slice(0,2).forEach(it=>qs.push({t:"qcm",q:"Que signifie « "+it.cr+" » ?",o:opts(it,"fr",pool),a:it.fr,it,unit:k}))});
+ session("Test de niveau",qs,(g,n,miss)=>{const failed=new Set(miss.map(m=>qs.find(q=>q.it===m).unit));let p=0;while(p<UNITS.length&&!failed.has(p))p++;P.placed=Math.max(P.placed,p);save();
+  resultScreen("Test terminé",g,n,miss,0,"<p><b>"+(p>=UNITS.length?"Toutes les unités sont débloquées.":p>0?"Unités 1 à "+p+" débloquées : commence à l'unité "+(p+1)+".":"Commence au début du parcours.")+"</b></p><p class=note>Test très court : il donne une indication, pas un niveau officiel.</p>");$("#c").onclick=()=>go("path")})}
+function review(){const ids=dueSet();
+ let items=ALL().filter(a=>ids.has(a.id)).sort((a,b)=>(P.srs[a.id]?P.srs[a.id].box:0)-(P.srs[b.id]?P.srs[b.id].box:0)).slice(0,8);
+ if(!items.length){app.innerHTML="<div class=card><h2>Rien à réviser aujourd'hui</h2><p>Les mots reviennent selon un calendrier espacé : plus tu les réussis, plus ils reviennent tard. Les mots ratés reviennent vite.</p></div>";return}
+ items=items.flatMap(a=>P.srs[a.id]&&P.srs[a.id].miss>=2?[a,a]:[a]);
+ session("Révision",build(items),(g,n,miss)=>{addXP(10);hud();resultScreen("Révision terminée",g,n,miss,g*10+10);$("#c").onclick=()=>go("home")})}
+function stats(){const h=P.history,avg=h.length?Math.round(h.reduce((a,x)=>a+x.sc,0)/h.length):0,words=new Set();
+ UNITS.forEach(u=>u.lessons.forEach(l=>l.items.forEach(i=>words.add(i[1].toLowerCase()+"|"+i[2].toLowerCase()))));
+ const S=Object.values(P.srs),mast=S.filter(s=>s.box>=4).length,all=ALL();
+ const bars=UNITS.map(u=>{const its=u.lessons.flatMap(l=>l.items.map(i=>i[0])),m=its.filter(i=>P.srs[i]&&P.srs[i].box>=3).length;return `<div>${u.title}<div class=bar><i style="width:${m/its.length*100}%"></i></div></div>`}).join("");
+ const hard=Object.keys(P.srs).filter(k=>P.srs[k].miss>=2).sort((a,b)=>P.srs[b].miss-P.srs[a].miss).slice(0,5).map(k=>all.find(x=>x.id===k)).filter(Boolean);
+ const days=[...Array(7)].map((_,d)=>dateIn(d-6)),mx=Math.max(30,...days.map(d=>P.log[d]||0));
+ app.innerHTML=`<div class=card><h2>Progression</h2><p>Niveau ${level()} · ${P.xp} XP · série ${P.streak} j<br>Leçons : ${Object.keys(P.done).length}/${lessons().length} · réussite moyenne ${avg}%<br>Vocabulaire disponible : ${words.size} mots (objectif : 500)<br>Mots rencontrés : ${S.length} · bien maîtrisés : ${mast}</p>
+ <b>XP des 7 derniers jours</b><div style="display:flex;align-items:flex-end;gap:6px;height:80px">${days.map(d=>`<div title="${d}" style="flex:1;background:var(--g);border-radius:6px 6px 0 0;height:${Math.max(3,(P.log[d]||0)/mx*100)}%"></div>`).join("")}</div></div>
+ <div class=card><h2>Maîtrise par unité</h2>${bars}</div>
+ <div class=card><h2>Mots difficiles</h2>${hard.map(x=>"<p>"+x.cr+" = "+x.fr+"</p>").join("")||"<p class=note>Aucun pour l'instant.</p>"}</div>
+ <div class=card><h2>Historique</h2>${h.slice(0,10).map(x=>"<p>"+x.d+" · "+x.l+" : "+x.sc+"%</p>").join("")||"<p class=note>Aucune leçon terminée.</p>"}</div>
+ <div class=card><h2>Réglages</h2><label><input type=checkbox id=tts ${P.tts?"checked":""}> Voix de synthèse (facultative)</label><p class=note>⚠ C'est une voix française : elle ne prononce pas correctement le créole guadeloupéen.</p>
+ <button class="btn alt" id=cp>Copier les ${P.flags.length} signalement(s)</button><button class=btn id=rs style="background:var(--red);box-shadow:0 4px 0 #a22">Effacer ma progression</button></div>`;
+ $("#tts").onchange=e=>{P.tts=e.target.checked;save()};
+ $("#cp").onclick=()=>navigator.clipboard.writeText(P.flags.map(f=>f.cr+" = "+f.fr).join("\n")).then(()=>alert("Copié !"));
+ $("#rs").onclick=()=>{if(confirm("Tout effacer ?")){localStorage.removeItem(KEY);location.reload()}}}
+go("home");
