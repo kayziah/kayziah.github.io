@@ -52,11 +52,17 @@ nav button svg{width:24px;height:24px}
 .card .bar{margin:10px 0 18px}.card>b{display:block;margin-bottom:12px}
 .card .btn{margin-top:16px}
 #quit{display:none;border:0;background:var(--bg);color:var(--ink);border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
-body.focus nav,body.focus #mascot,body.focus .top b,body.focus #hud,body.focus #theme{display:none}
+body.focus nav,body.focus #theme{display:none}
 body.focus #quit{display:grid;place-items:center}
-body.focus .top{justify-content:flex-end}body.focus{padding-bottom:28px}
+body.focus{padding-bottom:28px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}
 .modal .card{max-width:420px;width:100%;margin:0}
 .btn{font-family:inherit;font-size:17px;font-weight:700}
 nav button{font-family:inherit;font-weight:700}
 .tok{font-size:17px}
+
+#hud{display:flex;gap:16px;align-items:center}.hi i{font-style:normal;margin-right:7px}
+#quit{padding:0}#quit svg{display:block}
+.card.lesson>b{margin:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--y);color:#2b2200;font-weight:700;padding:12px 24px;border-radius:999px;box-shadow:var(--sh);z-index:15;pointer-events:none;animation:tpop .3s ease-out}
+@keyframes tpop{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
