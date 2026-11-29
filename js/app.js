@@ -7,7 +7,7 @@ const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.q
 applyTheme(document.documentElement.dataset.theme||"light");
 $("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(t);try{localStorage.setItem("kreyol_theme",t)}catch(e){}};
 const hud=()=>$("#hud").textContent="🔥"+P.streak+"  ⭐"+P.xp;
-function go(v){view=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
+function go(v,np){view=v;if(!np&&location.hash!=="#"+v){try{history.pushState(null,"","#"+v)}catch(e){}}document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min(100,Math.round((P.day.d===today()?P.day.xp:0)/P.goal*100));
  const next=lessons().findIndex(l=>P.done[l.id]===undefined);
@@ -72,5 +72,7 @@ function stats(){const h=P.history,avg=h.length?Math.round(h.reduce((a,x)=>a+x.s
  <p class="note foot" style="text-align:center">Source pédagogique : « Astuces et règles de base pour apprendre à lire et à écrire le créole », BENZO.</p>`;
  
  $("#cp").onclick=()=>navigator.clipboard.writeText(P.flags.map(f=>f.cr+" = "+f.fr).join("\n")).then(()=>alert("Copié !"));
- $("#rs").onclick=()=>{if(confirm("Tout effacer ?")){localStorage.removeItem(KEY);location.reload()}}}
-go("home");
+ $("#rs").onclick=()=>{if(confirm("Tout effacer ?")){store.removeItem(KEY);location.reload()}}}
+const VIEWS=["home","path","cours","review","stats"];
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v))go(v,1)});
+go(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home",1);
