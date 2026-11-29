@@ -16,7 +16,7 @@ function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min
  <div class=card><b>Objectif du jour : ${P.goal} XP</b><div class=bar><i style="width:${g}%"></i></div></div>
  <div class=card><b>Révision</b><p>${dueSet().size} mot(s) à réviser aujourd'hui.</p><button class="btn alt" id=rv>Réviser aujourd'hui</button></div>
  <div class=card><b>Test de niveau</b><p>10 questions pour te placer dans le parcours.</p><button class="btn alt" id=tl>Passer le test</button></div>
- <p class=note>⚠ Contenu à faire relire par un locuteur guadeloupéen.</p>`;
+ `;
  $("#go").onclick=()=>next>=0?startLesson(next):go("path");$("#rv").onclick=()=>go("review");$("#tl").onclick=placement}
 function path(){let i=0;app.innerHTML=UNITS.map(u=>"<h2>"+u.title+"</h2>"+u.lessons.map(l=>{const k=i++,ok=unlocked(k),d=P.done[l.id];
  return `<div class="card lesson ${ok?"":"lock"}"><div><b>${l.title}</b><br><span class=note>${d!==undefined?"Meilleur score : "+d+"%":ok?"Prête":"🔒 Termine la leçon précédente"}</span></div><button class=btn style="width:auto;margin:0;padding:10px 16px" ${ok?"":"disabled"} data-k=${k}>${d!==undefined?"Refaire":"Go"}</button></div>`}).join("")).join("");
@@ -29,7 +29,7 @@ function session(title,exs,onEnd){let i=0,good=0,combo=0;const miss=[];const ste
   const it=exs[i].it;
   renderEx(exs[i],$("#box"),ok=>{if(ok){good++;combo++;addXP(10);clearError(it.id)}else{combo=0;addError(it.id);if(!miss.includes(it))miss.push(it)}i++;hud();step()})};step()}
 function resultScreen(title,g,n,miss,gain,note){const sc=Math.round(g/n*100),st=sc>=90?3:sc>=60?2:1;
- app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">★</span>`).join("")}</div>
+ sfx("win");app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">★</span>`).join("")}</div>
  <p>${g}/${n} bonnes réponses (${sc}%)</p><p><b>+<span id=xpc>0</span> XP</b> · 🔥 série de ${P.streak} jour(s)</p>${note||""}
  ${miss.length?"<div style='text-align:left'><b>À retravailler</b>"+miss.map(m=>"<p>"+m.cr+" = "+m.fr+"</p>").join("")+"<p class=note>Ces mots reviendront en révision.</p></div>":""}
  <button class=btn id=c>Continuer</button></div>`;countUp($("#xpc"),gain);return sc}
@@ -40,13 +40,13 @@ function startLesson(k){const l=lessons()[k];P.lastLesson=l.id;save();
   resultScreen("Leçon terminée !",g,n,miss,g*10+20,(prev===undefined?"<p>✅ Nouvelle leçon validée</p>":sc>prev?"<p>🏆 Nouveau record</p>":"")+bilan(l,miss));$("#c").onclick=()=>go("path")}))}
 function learn(l,after){const it=l.items;let k=0;
  const dl=l.dialogue?"<div class=dlg>"+l.dialogue.map((d,j)=>`<p><b>${d[0]}</b> ${d[1]} <br><span class=note>${d[2]}</span></p>`).join("")+"</div>":"";
- const card=()=>{const w=it[k];app.innerHTML=`<div class=bar><i style="width:${(k+1)/it.length*100}%"></i></div><div class=card style="text-align:center"><p class=note>Nouveau mot ${k+1}/${it.length}</p><h1>${w[1]}</h1><h2>${w[2]}</h2>${w[3]?`<p><b>${w[3]}</b><br><span class=note>${w[4]}</span></p>`:""}<p class=note>⚠ À vérifier par un locuteur guadeloupéen</p></div><button class=btn id=nx>${k<it.length-1?"Mot suivant":(l.dialogue?"Voir le dialogue":"Passer aux exercices")}</button>${k?'<button class="btn alt" id=pv>Précédent</button>':""}`;
+ const card=()=>{const w=it[k];app.innerHTML=`<div class=bar><i style="width:${(k+1)/it.length*100}%"></i></div><div class=card style="text-align:center"><p class=note>Nouveau mot ${k+1}/${it.length}</p><h1>${w[1]}</h1><h2>${w[2]}</h2>${w[3]?`<p><b>${w[3]}</b><br><span class=note>${w[4]}</span></p>`:""}</div><button class=btn id=nx>${k<it.length-1?"Mot suivant":(l.dialogue?"Voir le dialogue":"Passer aux exercices")}</button>${k?'<button class="btn alt" id=pv>Précédent</button>':""}`;
   $("#nx").onclick=()=>{if(k<it.length-1){k++;card()}else if(l.dialogue)dial();else after()};if(k)$("#pv").onclick=()=>{k--;card()}};
- const dial=()=>{app.innerHTML=`<div class=card><h2>Dialogue</h2>${dl}<p class=note>⚠ À vérifier par un locuteur guadeloupéen.</p></div><button class=btn id=g2>Passer aux exercices</button>`;$("#g2").onclick=after};
- app.innerHTML=`<div class=card><h2>${l.title}</h2><p>${l.intro||"Dans cette leçon : "+it.length+" nouveaux mots ou expressions, puis des exercices."}</p>${l.rule?"<p>💡 "+l.rule+"</p>":""}<p class=note>⚠ Contenu à vérifier par un locuteur guadeloupéen.</p><button class=btn id=s>Découvrir les mots</button></div>`;$("#s").onclick=card}
-function cours(){app.innerHTML="<h2>Cours de grammaire</h2>"+GRAMMAR.map((g,k)=>`<div class="card lesson"><b>${g.title}</b><button class=btn style="width:auto;margin:0;padding:10px 16px" data-g=${k}>Lire</button></div>`).join("")+"<p class=note>⚠ Cours à faire relire par un locuteur guadeloupéen.</p>";
+ const dial=()=>{app.innerHTML=`<div class=card><h2>Dialogue</h2>${dl}</div><button class=btn id=g2>Passer aux exercices</button>`;$("#g2").onclick=after};
+ app.innerHTML=`<div class=card><h2>${l.title}</h2><p>${l.intro||"Dans cette leçon : "+it.length+" nouveaux mots ou expressions, puis des exercices."}</p>${l.rule?"<p>💡 "+l.rule+"</p>":""}<button class=btn id=s>Découvrir les mots</button></div>`;$("#s").onclick=card}
+function cours(){app.innerHTML="<h2>Cours de grammaire</h2>"+GRAMMAR.map((g,k)=>`<div class="card lesson"><b>${g.title}</b><button class=btn style="width:auto;margin:0;padding:10px 16px" data-g=${k}>Lire</button></div>`).join("")+"";
  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=GRAMMAR[+b.dataset.g];
-  app.innerHTML=`<div class=card><h2>${g.title}</h2>${g.text.map(t=>"<p>"+t+"</p>").join("")}${g.ex.map(e=>"<p><b>"+e[1]+"</b> = "+e[2]+"</p>").join("")}<p class=note>⚠ À vérifier par un locuteur guadeloupéen.</p><button class=btn id=pr>S'entraîner</button><button class="btn alt" id=bk>Retour aux cours</button></div>`;
+  app.innerHTML=`<div class=card><h2>${g.title}</h2>${g.text.map(t=>"<p>"+t+"</p>").join("")}${g.ex.map(e=>"<p><b>"+e[1]+"</b> = "+e[2]+"</p>").join("")}<button class=btn id=pr>S'entraîner</button><button class="btn alt" id=bk>Retour aux cours</button></div>`;
   $("#bk").onclick=()=>go("cours");$("#pr").onclick=()=>session(g.title,build(g.ex.map(e=>({id:e[0],cr:e[1],fr:e[2]}))),(a,n,miss)=>{addXP(10);hud();resultScreen("Bien joué !",a,n,miss,a*10+10);$("#c").onclick=()=>go("cours")})})}
 function placement(){const pool=ALL(),qs=[];UNITS.forEach((u,k)=>{sh(u.lessons.flatMap(l=>l.items).map(i=>({id:i[0],cr:i[1],fr:i[2]}))).slice(0,2).forEach(it=>qs.push({t:"qcm",q:"Que signifie « "+it.cr+" » ?",o:opts(it,"fr",pool),a:it.fr,it,unit:k}))});
  session("Test de niveau",qs,(g,n,miss)=>{const failed=new Set(miss.map(m=>qs.find(q=>q.it===m).unit));let p=0;while(p<UNITS.length&&!failed.has(p))p++;P.placed=Math.max(P.placed,p);save();
@@ -62,15 +62,16 @@ function stats(){const h=P.history,avg=h.length?Math.round(h.reduce((a,x)=>a+x.s
  const bars=UNITS.map(u=>{const its=u.lessons.flatMap(l=>l.items.map(i=>i[0])),m=its.filter(i=>P.srs[i]&&P.srs[i].box>=3).length;return `<div>${u.title}<div class=bar><i style="width:${m/its.length*100}%"></i></div></div>`}).join("");
  const hard=Object.keys(P.srs).filter(k=>P.srs[k].miss>=2).sort((a,b)=>P.srs[b].miss-P.srs[a].miss).slice(0,5).map(k=>all.find(x=>x.id===k)).filter(Boolean);
  const days=[...Array(7)].map((_,d)=>dateIn(d-6)),mx=Math.max(30,...days.map(d=>P.log[d]||0));
- app.innerHTML=`<div class=card><h2>Progression</h2><p>Niveau ${level()} · ${P.xp} XP · série ${P.streak} j<br>Leçons : ${Object.keys(P.done).length}/${lessons().length} · réussite moyenne ${avg}%<br>Vocabulaire disponible : ${words.size} mots (objectif : 500)<br>Mots rencontrés : ${S.length} · bien maîtrisés : ${mast}</p>
+ app.innerHTML=`<div class=card><h2>Progression</h2><p>Niveau ${level()} · ${P.xp} XP · série ${P.streak} j<br>Leçons : ${Object.keys(P.done).length}/${lessons().length} · réussite moyenne ${avg}%<br>Vocabulaire disponible : ${words.size} mots<br>Mots rencontrés : ${S.length} · bien maîtrisés : ${mast}</p>
  <b>XP des 7 derniers jours</b><div style="display:flex;align-items:flex-end;gap:6px;height:80px">${days.map(d=>`<div title="${d}" style="flex:1;background:var(--g);border-radius:6px 6px 0 0;height:${Math.max(3,(P.log[d]||0)/mx*100)}%"></div>`).join("")}</div></div>
  <div class=card><h2>Maîtrise par unité</h2>${bars}</div>
  <div class=card><h2>Mots difficiles</h2>${hard.map(x=>"<p>"+x.cr+" = "+x.fr+"</p>").join("")||"<p class=note>Aucun pour l'instant.</p>"}</div>
  <div class=card><h2>Historique</h2>${h.slice(0,10).map(x=>"<p>"+x.d+" · "+x.l+" : "+x.sc+"%</p>").join("")||"<p class=note>Aucune leçon terminée.</p>"}</div>
- <div class=card><h2>Réglages</h2>
+ <div class=card><h2>Réglages</h2><label><input type=checkbox id=snd ${P.sound!==false?"checked":""}> Petits sons (bonne / mauvaise réponse, fin d'exercice)</label>
  <button class="btn alt" id=cp>Copier les ${P.flags.length} signalement(s)</button><button class=btn id=rs style="background:var(--red);box-shadow:0 4px 0 #a22">Effacer ma progression</button></div>
  <p class="note foot" style="text-align:center">Source pédagogique : « Astuces et règles de base pour apprendre à lire et à écrire le créole », BENZO.</p>`;
  
+ $("#snd").onchange=e=>{P.sound=e.target.checked;save();if(P.sound)sfx("ok")};
  $("#cp").onclick=()=>navigator.clipboard.writeText(P.flags.map(f=>f.cr+" = "+f.fr).join("\n")).then(()=>alert("Copié !"));
  $("#rs").onclick=()=>{if(confirm("Tout effacer ?")){store.removeItem(KEY);location.reload()}}}
 const VIEWS=["home","path","cours","review","stats"];
