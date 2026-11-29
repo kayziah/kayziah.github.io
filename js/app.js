@@ -6,7 +6,7 @@ const unlocked=i=>i===0||P.done[lessons()[i-1].id]!==undefined||uidx(i)<P.placed
 const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B"};
 applyTheme(document.documentElement.dataset.theme||"light");
 $("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(t);try{localStorage.setItem("kreyol_theme",t)}catch(e){}};
-const hud=()=>$("#hud").textContent="🔥"+P.streak+"  ⭐"+P.xp;
+const hud=()=>{$("#hud").innerHTML='<span class=hi><i>🔥</i>'+P.streak+'</span><span class=hi><i>⭐</i>'+P.xp+'</span>'};
 function go(v,np){view=v;document.body.classList.remove("focus");if(!np&&location.hash!=="#"+v){try{history.pushState(null,"","#"+v)}catch(e){}}document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min(100,Math.round((P.day.d===today()?P.day.xp:0)/P.goal*100));
@@ -23,16 +23,16 @@ function path(){let i=0;app.innerHTML=UNITS.map(u=>"<h2>"+u.title+"</h2>"+u.less
  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>startLesson(+b.dataset.k))}
 function countUp(el,to){let n=0;const t=setInterval(()=>{n+=Math.ceil(to/20);if(n>=to){n=to;clearInterval(t)}el.textContent=n},30)}
 const dueSet=()=>new Set([...dueIds(),...P.errors]);
-function session(title,exs,onEnd){document.body.classList.add("focus");let i=0,good=0,combo=0;const miss=[];const step=()=>{
-  if(i>=exs.length){addXP(good*10);[...new Set(exs.map(e=>e.it.id))].forEach(id=>{const ok=!miss.some(m=>m.id===id);srsUpdate(id,ok);if(ok)clearError(id);else addError(id)});hud();return onEnd(good,exs.length,miss)}
-  app.innerHTML=`<div class=bar style="margin:0 0 12px"><i style="width:${i/exs.length*100}%"></i></div><h2>${title} <span class=note>${combo>1?"🔥 "+combo+" d'affilée":""}</span></h2><div class=card id=box></div>`;
-  const it=exs[i].it;
-  renderEx(exs[i],$("#box"),ok=>{if(ok){good++;combo++}else{combo=0;if(!miss.includes(it))miss.push(it)}i++;step()})};step()}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+function session(title,exs,onEnd){document.body.classList.add("focus");let i=0,good=0,combo=0;const miss=[],add=it=>{if(!miss.some(m=>m.id===it.id))miss.push(it)};const step=()=>{
+  if(i>=exs.length){addXP(good*10);[...new Set(exs.flatMap(e=>e.pairs?e.pairs.map(p=>p.id):[e.it.id]))].forEach(id=>{const ok=!miss.some(m=>m.id===id);srsUpdate(id,ok);if(ok)clearError(id);else addError(id)});hud();return onEnd(good,exs.length,miss)}
+  app.innerHTML=`<div class=bar style="margin:0 0 12px"><i style="width:${i/exs.length*100}%"></i></div><h2>${title}</h2><div class=card id=box></div>`;
+  const ex=exs[i];
+  renderEx(ex,$("#box"),()=>{i++;step()},ok=>{if(ok){good++;combo++;if(combo>=3)toast("🔥 "+combo+" d'affilée !")}else{combo=0;(ex.errs&&ex.errs.length?ex.errs:[ex.it]).forEach(add)}})};step()}
 function askQuit(){if(document.querySelector(".modal"))return;const m=document.createElement("div");m.className="modal";
  m.innerHTML='<div class=card role=dialog aria-modal=true><h2>Quitter ?</h2><p>⚠ Si tu quittes maintenant, ta progression de cette séance ne sera pas sauvegardée.</p><button class=btn id=qc>Continuer</button><button class=btn id=qq style="background:var(--r);box-shadow:0 4px 0 #a00">Quitter</button></div>';
  document.body.append(m);$("#qc").onclick=()=>m.remove();$("#qq").onclick=()=>{m.remove();go(view)}}
 $("#quit").onclick=askQuit;
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.matches(".opt,#chk"))sfx("tap")});
 function resultScreen(title,g,n,miss,gain,note){document.body.classList.remove("focus");const sc=Math.round(g/n*100),st=sc>=90?3:sc>=60?2:1;
  sfx("win");app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">★</span>`).join("")}</div>
  <p>${g}/${n} bonnes réponses (${sc}%)</p><p><b>+<span id=xpc>0</span> XP</b> · 🔥 série de ${P.streak} jour(s)</p>${note||""}
