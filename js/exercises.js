@@ -20,7 +20,7 @@ function renderEx(ex,box,done){
  if(ex.t==="match"){const R=sh(ex.pairs);h+='<div id=mt>'+ex.pairs.map(p=>'<button class=opt data-k="'+p.id+'" data-s=l>'+p.cr+"</button>").join("")+"<hr>"+R.map(p=>'<button class=opt data-k="'+p.id+'" data-s=r>'+p.fr+"</button>").join("")+"</div>"}
  h+="<div id=fb></div>";box.innerHTML=h;
  
- const end=ok=>{box.classList.add(ok?"pop":"shake");const fb=box.querySelector("#fb");
+ const end=ok=>{sfx(ok?"ok":"ko");box.classList.add(ok?"pop":"shake");const fb=box.querySelector("#fb");
   fb.innerHTML='<div class="fb '+(ok?"ok":"ko")+'"><b>'+(ok?"Correct ! +10 XP":"Pas tout à fait.")+"</b><br>« "+ex.it.cr+" » = "+ex.it.fr+'<br><button class=flag id=fl>Signaler une traduction douteuse</button></div><button class=btn id=nx>Continuer</button>';
   fb.querySelector("#fl").onclick=e=>{flag(ex.it.id,ex.it.cr,ex.it.fr);e.target.textContent="Signalé, merci !"};
   fb.querySelector("#nx").onclick=()=>done(ok)};
