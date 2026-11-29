@@ -16,7 +16,7 @@ function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min
  <div class=card><b>Objectif du jour : ${P.goal} XP</b><div class=bar><i style="width:${g}%"></i></div></div>
  <div class=card><b>Révision</b><p>${dueSet().size} mot(s) à réviser aujourd'hui.</p><button class="btn alt" id=rv>Réviser aujourd'hui</button></div>
  <div class=card><b>Test de niveau</b><p>10 questions pour te placer dans le parcours.</p><button class="btn alt" id=tl>Passer le test</button></div>
- <p class=note>⚠ Contenu à faire relire par un locuteur guadeloupéen. Audio : ${AUDIO_FILES.length} enregistrement(s) disponible(s) ; les exercices d'écoute s'activent dès que des enregistrements sont ajoutés.</p>`;
+ <p class=note>⚠ Contenu à faire relire par un locuteur guadeloupéen.</p>`;
  $("#go").onclick=()=>next>=0?startLesson(next):go("path");$("#rv").onclick=()=>go("review");$("#tl").onclick=placement}
 function path(){let i=0;app.innerHTML=UNITS.map(u=>"<h2>"+u.title+"</h2>"+u.lessons.map(l=>{const k=i++,ok=unlocked(k),d=P.done[l.id];
  return `<div class="card lesson ${ok?"":"lock"}"><div><b>${l.title}</b><br><span class=note>${d!==undefined?"Meilleur score : "+d+"%":ok?"Prête":"🔒 Termine la leçon précédente"}</span></div><button class=btn style="width:auto;margin:0;padding:10px 16px" ${ok?"":"disabled"} data-k=${k}>${d!==undefined?"Refaire":"Go"}</button></div>`}).join("")).join("");
@@ -39,9 +39,9 @@ function startLesson(k){const l=lessons()[k];P.lastLesson=l.id;save();
   const sc=Math.round(g/n*100);P.done[l.id]=Math.max(prev||0,sc);P.history.unshift({l:l.title,sc,d:today()});P.history=P.history.slice(0,50);save();hud();
   resultScreen("Leçon terminée !",g,n,miss,g*10+20,(prev===undefined?"<p>✅ Nouvelle leçon validée</p>":sc>prev?"<p>🏆 Nouveau record</p>":"")+bilan(l,miss));$("#c").onclick=()=>go("path")}))}
 function learn(l,after){const it=l.items;let k=0;
- const dl=l.dialogue?"<div class=dlg>"+l.dialogue.map((d,j)=>`<p><b>${d[0]}</b> ${d[1]} ${hasSound(l.id+"_d"+j)?`<button class=ic aria-label="Écouter" onclick="playAudio('${l.id}_d${j}')">🔊</button>`:""}<br><span class=note>${d[2]}</span></p>`).join("")+"</div>":"";
- const card=()=>{const w=it[k];app.innerHTML=`<div class=bar><i style="width:${(k+1)/it.length*100}%"></i></div><div class=card style="text-align:center"><p class=note>Nouveau mot ${k+1}/${it.length}</p><h1>${w[1]}</h1>${hasSound(w[0])?'<button class=ic id=sn aria-label="Écouter">🔊</button>':""}<h2>${w[2]}</h2>${w[3]?`<p><b>${w[3]}</b><br><span class=note>${w[4]}</span></p>`:""}<p class=note>⚠ À vérifier par un locuteur guadeloupéen</p></div><button class=btn id=nx>${k<it.length-1?"Mot suivant":(l.dialogue?"Voir le dialogue":"Passer aux exercices")}</button>${k?'<button class="btn alt" id=pv>Précédent</button>':""}`;
-  const sn=$("#sn");if(sn)sn.onclick=()=>playAudio(w[0]);$("#nx").onclick=()=>{if(k<it.length-1){k++;card()}else if(l.dialogue)dial();else after()};if(k)$("#pv").onclick=()=>{k--;card()}};
+ const dl=l.dialogue?"<div class=dlg>"+l.dialogue.map((d,j)=>`<p><b>${d[0]}</b> ${d[1]} <br><span class=note>${d[2]}</span></p>`).join("")+"</div>":"";
+ const card=()=>{const w=it[k];app.innerHTML=`<div class=bar><i style="width:${(k+1)/it.length*100}%"></i></div><div class=card style="text-align:center"><p class=note>Nouveau mot ${k+1}/${it.length}</p><h1>${w[1]}</h1><h2>${w[2]}</h2>${w[3]?`<p><b>${w[3]}</b><br><span class=note>${w[4]}</span></p>`:""}<p class=note>⚠ À vérifier par un locuteur guadeloupéen</p></div><button class=btn id=nx>${k<it.length-1?"Mot suivant":(l.dialogue?"Voir le dialogue":"Passer aux exercices")}</button>${k?'<button class="btn alt" id=pv>Précédent</button>':""}`;
+  $("#nx").onclick=()=>{if(k<it.length-1){k++;card()}else if(l.dialogue)dial();else after()};if(k)$("#pv").onclick=()=>{k--;card()}};
  const dial=()=>{app.innerHTML=`<div class=card><h2>Dialogue</h2>${dl}<p class=note>⚠ À vérifier par un locuteur guadeloupéen.</p></div><button class=btn id=g2>Passer aux exercices</button>`;$("#g2").onclick=after};
  app.innerHTML=`<div class=card><h2>${l.title}</h2><p>${l.intro||"Dans cette leçon : "+it.length+" nouveaux mots ou expressions, puis des exercices."}</p>${l.rule?"<p>💡 "+l.rule+"</p>":""}<p class=note>⚠ Contenu à vérifier par un locuteur guadeloupéen.</p><button class=btn id=s>Découvrir les mots</button></div>`;$("#s").onclick=card}
 function cours(){app.innerHTML="<h2>Cours de grammaire</h2>"+GRAMMAR.map((g,k)=>`<div class="card lesson"><b>${g.title}</b><button class=btn style="width:auto;margin:0;padding:10px 16px" data-g=${k}>Lire</button></div>`).join("")+"<p class=note>⚠ Cours à faire relire par un locuteur guadeloupéen.</p>";
@@ -67,9 +67,10 @@ function stats(){const h=P.history,avg=h.length?Math.round(h.reduce((a,x)=>a+x.s
  <div class=card><h2>Maîtrise par unité</h2>${bars}</div>
  <div class=card><h2>Mots difficiles</h2>${hard.map(x=>"<p>"+x.cr+" = "+x.fr+"</p>").join("")||"<p class=note>Aucun pour l'instant.</p>"}</div>
  <div class=card><h2>Historique</h2>${h.slice(0,10).map(x=>"<p>"+x.d+" · "+x.l+" : "+x.sc+"%</p>").join("")||"<p class=note>Aucune leçon terminée.</p>"}</div>
- <div class=card><h2>Réglages</h2><label><input type=checkbox id=tts ${P.tts?"checked":""}> Voix de synthèse (facultative)</label><p class=note>⚠ C'est une voix française : elle ne prononce pas correctement le créole guadeloupéen.</p>
- <button class="btn alt" id=cp>Copier les ${P.flags.length} signalement(s)</button><button class=btn id=rs style="background:var(--red);box-shadow:0 4px 0 #a22">Effacer ma progression</button></div>`;
- $("#tts").onchange=e=>{P.tts=e.target.checked;save()};
+ <div class=card><h2>Réglages</h2>
+ <button class="btn alt" id=cp>Copier les ${P.flags.length} signalement(s)</button><button class=btn id=rs style="background:var(--red);box-shadow:0 4px 0 #a22">Effacer ma progression</button></div>
+ <p class="note foot" style="text-align:center">Source pédagogique : « Astuces et règles de base pour apprendre à lire et à écrire le créole », BENZO.</p>`;
+ 
  $("#cp").onclick=()=>navigator.clipboard.writeText(P.flags.map(f=>f.cr+" = "+f.fr).join("\n")).then(()=>alert("Copié !"));
  $("#rs").onclick=()=>{if(confirm("Tout effacer ?")){localStorage.removeItem(KEY);location.reload()}}}
 go("home");
