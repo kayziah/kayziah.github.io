@@ -21,8 +21,8 @@ function renderEx(ex,box,done){
  h+="<div id=fb></div>";box.innerHTML=h;
  
  const end=ok=>{sfx(ok?"ok":"ko");box.classList.add(ok?"pop":"shake");const fb=box.querySelector("#fb");
-  fb.innerHTML='<div class="fb '+(ok?"ok":"ko")+'"><b>'+(ok?"Correct ! +10 XP":"Pas tout à fait.")+"</b><br>« "+ex.it.cr+" » = "+ex.it.fr+'<br><button class=flag id=fl>Signaler une traduction douteuse</button></div><button class=btn id=nx>Continuer</button>';
-  fb.querySelector("#fl").onclick=e=>{flag(ex.it.id,ex.it.cr,ex.it.fr);e.target.textContent="Signalé, merci !"};
+  fb.innerHTML='<div class="fb '+(ok?"ok":"ko")+'"><b>'+(ok?"Correct ! +10 XP":"Pas tout à fait.")+"</b><br>« "+ex.it.cr+" » = "+ex.it.fr+'</div><button class=btn id=nx>Continuer</button>';
+  
   fb.querySelector("#nx").onclick=()=>done(ok)};
  if(ex.t==="qcm")box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{box.querySelectorAll(".opt").forEach(x=>x.disabled=true);const ok=b.textContent===ex.a;b.classList.add(ok?"ok":"ko");end(ok)});
  if(ex.t==="order"){box.querySelectorAll(".tok").forEach(b=>b.onclick=()=>{box.querySelector(b.parentNode.id==="slot"?"#bank":"#slot").append(b)});
@@ -30,4 +30,4 @@ function renderEx(ex,box,done){
  if(ex.t==="type")box.querySelector("#chk").onclick=e=>{const v=box.querySelector("#ti").value;e.target.remove();box.querySelector("#ti").disabled=true;end(nz(v)===nz(ex.a))};
  if(ex.t==="match"){let cur=null,bad=false,left=ex.pairs.length;box.querySelectorAll("#mt .opt").forEach(b=>b.onclick=()=>{
    if(b.dataset.s==="l"){box.querySelectorAll("[data-s=l]").forEach(x=>x.classList.remove("sel"));cur=b;b.classList.add("sel");return}
-   if(!cur)return;if(cur.dataset.k===b.dataset.k){cur.classList.add("ok");b.classList.add("ok");cur.disabled=b.disabled=true;cur=null;if(!--left)end(!bad)}else{bad=true;b.classList.add("ko");setTimeout(()=>b.classList.remove("ko"),500)}})}}
+   if(!cur)return;if(cur.dataset.k===b.dataset.k){cur.classList.add("ok");b.classList.add("ok");cur.disabled=b.disabled=true;cur=null;if(!--left)end(!bad);else sfx("ok")}else{bad=true;sfx("ko");b.classList.add("ko");setTimeout(()=>b.classList.remove("ko"),500)}})}}
