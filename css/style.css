@@ -22,7 +22,7 @@ input.opt{outline:0}input.opt:focus{border-color:var(--g)}
 .tok{display:inline-block;margin:4px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .slot{min-height:54px;border-bottom:2px solid var(--line);margin:10px 0}
 .fb{border-radius:16px;padding:12px;margin-top:12px}.fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 nav button{flex:1;border:0;background:none;padding:14px 2px;font:700 13px inherit;font-family:inherit;color:var(--mut)}nav button.on{color:var(--gt);box-shadow:inset 0 3px 0 var(--g)}
 .ic{border:0;background:var(--g);color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
 .note{font-size:14px;color:var(--mut)}.flag{background:none;border:0;color:var(--mut);text-decoration:underline;font:14px inherit;cursor:pointer}
@@ -35,3 +35,13 @@ label{cursor:pointer}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes float{50%{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media(hover:hover){.btn:hover{filter:brightness(1.08)}.opt:hover,.tok:hover{border-color:var(--g)}nav button:hover,#theme:hover{color:var(--gt)}}
+@media(min-width:760px){
+ main{max-width:640px;padding-top:28px}
+ .top{padding-left:max(16px,calc((100% - 640px)/2));padding-right:max(16px,calc((100% - 640px)/2))}
+ nav{left:50%;right:auto;width:640px;transform:translateX(-50%);bottom:12px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding-bottom:0;overflow:hidden}
+ body{padding-bottom:110px}
+}
