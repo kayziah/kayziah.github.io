@@ -1,6 +1,7 @@
 const IC={
- fire:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#FF7A1A" d="M12 2c.8 3.6 5.5 5.6 5.5 10.3A5.5 5.5 0 0 1 12 18a5.5 5.5 0 0 1-5.5-5.7c0-2 1-3.4 2.2-4.5.2 1.8 1 2.8 2.1 3.1C10.2 8 10.6 4.8 12 2z"/></svg>',
- star:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#FCDD09" stroke="#C9AE00" stroke-width="1" stroke-linejoin="round" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.8 5.5 22l1.7-7.4-5.7-5L9 8.9z"/></svg>',
+ fire:'<img class=ico src="assets/images/icon-flame.png?v=10" alt="" width="22" height="22">',
+ xp:'<img class=ico src="assets/images/icon-xp.png?v=10" alt="" width="22" height="22">',
+ rate:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#FCDD09" stroke="#C9AE00" stroke-width="1" stroke-linejoin="round" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.8 5.5 22l1.7-7.4-5.7-5L9 8.9z"/></svg>',
  ok:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  ko:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const $=s=>document.querySelector(s),app=$("#app");
@@ -8,10 +9,10 @@ let view="home";
 const lessons=()=>UNITS.flatMap(u=>u.lessons);
 const uidx=i=>{let c=0;for(let k=0;k<UNITS.length;k++){c+=UNITS[k].lessons.length;if(i<c)return k}};
 const unlocked=i=>i===0||P.done[lessons()[i-1].id]!==undefined||uidx(i)<P.placed;
-const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B"};
+const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B";const ti=document.getElementById("themeico");if(ti)ti.src="assets/images/icon-"+(t==="dark"?"sun":"moon")+".png?v=10"};
 applyTheme(document.documentElement.dataset.theme||"light");
 $("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(t);try{localStorage.setItem("kreyol_theme",t)}catch(e){}};
-const hud=()=>{$("#hud").innerHTML='<span class=hi>'+IC.fire+P.streak+'</span><span class=hi>'+IC.star+P.xp+'</span>'};
+const hud=()=>{$("#hud").innerHTML='<span class=hi>'+IC.fire+P.streak+'</span><span class=hi>'+IC.xp+P.xp+'</span>'};
 function go(v,np){view=v;document.querySelectorAll(".toast").forEach(x=>x.remove());document.body.classList.remove("focus");if(!np&&location.hash!=="#"+v){try{history.pushState(null,"","#"+v)}catch(e){}}document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));hud();({home,path,cours,review,stats})[v]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 function home(){const n=Object.keys(P.done).length,t=lessons().length,g=Math.min(100,Math.round((P.day.d===today()?P.day.xp:0)/P.goal*100));
@@ -41,7 +42,7 @@ function askQuit(){if(document.querySelector(".modal"))return;const m=document.c
 $("#quit").onclick=askQuit;
 function resultScreen(title,g,n,miss,gain,note,all){sfx("win");document.body.classList.remove("focus");const sc=Math.round(g/n*100),st=sc>=90?3:sc>=60?2:1;
  const list=(all&&all.length?all:miss).map(w=>{const ko=miss.some(m=>m.id===w.id);return `<p class="bl ${ko?"ko":"ok"}">${ko?IC.ko:IC.ok}<span>${w.cr} = ${w.fr}</span></p>`}).join("");
- app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">${IC.star.replace('width="18" height="18"','width="52" height="52"')}</span>`).join("")}</div>
+ app.innerHTML=`<div class=card style="text-align:center"><h1>${sc===100?"Parfait !":title}</h1><div class=stars>${[1,2,3].map(k=>`<span style="animation-delay:${k*.25}s;opacity:${k<=st?1:.25}">${IC.rate.replace('width="18" height="18"','width="52" height="52"')}</span>`).join("")}</div>
  <p>${g}/${n} bonnes réponses (${sc}%)</p><p><b>+<span id=xpc>0</span> XP</b> · ${IC.fire} série de ${P.streak} jour(s)</p>${note||""}
  ${list?`<div class=bilan><b>Bilan</b>${list}${miss.length?"<p class=note>Les mots en rouge reviendront en révision.</p>":""}</div>`:""}<button class=btn id=c>Continuer</button></div>`;countUp($("#xpc"),gain);return sc}
 function startLesson(k){const l=lessons()[k];P.lastLesson=l.id;save();const its=l.items.map(i=>({id:i[0],cr:i[1],fr:i[2]})),d=k/(lessons().length-1);
