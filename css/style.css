@@ -84,3 +84,10 @@ p svg{vertical-align:-3px}
 .bilan{text-align:left;margin-top:16px}.bilan>b{display:block;margin-bottom:8px}
 .bl{display:flex;align-items:center;gap:10px;margin:.4em 0;padding:9px 12px;border-radius:12px}
 .bl.ok{color:var(--gt);background:var(--okbg)}.bl.ko{color:var(--rt);background:var(--kobg)}.bl svg{flex:none}
+
+img{-webkit-user-drag:none;user-select:none}
+.hi img{width:22px;height:22px;display:block}
+p img.ico{display:inline-block;width:20px;height:20px;vertical-align:-4px}
+.toast img{width:22px;height:22px}
+#theme{display:grid;place-items:center;padding:0}#theme img{width:22px;height:22px;display:block}
+#theme img.moon{transform:translate(1.7px,-1.3px)}s
