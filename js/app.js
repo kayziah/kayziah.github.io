@@ -1,6 +1,6 @@
 const IC={
- fire:'<img class=ico src="assets/images/icon-flame.png?v=10" alt="" width="22" height="22">',
- xp:'<img class=ico src="assets/images/icon-xp.png?v=10" alt="" width="22" height="22">',
+ fire:'<img class=ico src="assets/images/icon-flame.png?v=11" alt="" width="22" height="22">',
+ xp:'<img class=ico src="assets/images/icon-xp.png?v=11" alt="" width="22" height="22">',
  rate:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#FCDD09" stroke="#C9AE00" stroke-width="1" stroke-linejoin="round" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.8 5.5 22l1.7-7.4-5.7-5L9 8.9z"/></svg>',
  ok:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  ko:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
@@ -9,7 +9,7 @@ let view="home";
 const lessons=()=>UNITS.flatMap(u=>u.lessons);
 const uidx=i=>{let c=0;for(let k=0;k<UNITS.length;k++){c+=UNITS[k].lessons.length;if(i<c)return k}};
 const unlocked=i=>i===0||P.done[lessons()[i-1].id]!==undefined||uidx(i)<P.placed;
-const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B";const ti=document.getElementById("themeico");if(ti)ti.src="assets/images/icon-"+(t==="dark"?"sun":"moon")+".png?v=10"};
+const applyTheme=t=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#14110C":"#00892B";const ti=document.getElementById("themeico");if(ti){ti.src="assets/images/icon-"+(t==="dark"?"sun":"moon")+".png?v=11";ti.className=t==="dark"?"sun":"moon"}};
 applyTheme(document.documentElement.dataset.theme||"light");
 $("#theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(t);try{localStorage.setItem("kreyol_theme",t)}catch(e){}};
 const hud=()=>{$("#hud").innerHTML='<span class=hi>'+IC.fire+P.streak+'</span><span class=hi>'+IC.xp+P.xp+'</span>'};
